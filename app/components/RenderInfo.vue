@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { generateDockerName } from '~/utils/docker-names'
+
 defineProps<{
   title: string
   description: string
@@ -7,49 +9,11 @@ defineProps<{
 // Use useState so these values are preserved during client hydration.
 // Plain expressions would re-execute on the client and produce fresh values
 // on every page load, defeating ISR caching.
+// Keys are prefixed with "render-info:" to avoid collisions with other state.
 const route = useRoute()
-const renderedAt = useState<string>(`rendered-at-${route.path}`, () => new Date().toISOString())
-
-const adjectives = [
-  'admiring', 'adoring', 'affectionate', 'agitated', 'amazing', 'angry', 'awesome', 'blissful',
-  'bold', 'boring', 'brave', 'busy', 'charming', 'clever', 'cool', 'compassionate', 'competent',
-  'condescending', 'confident', 'cranky', 'crazy', 'dazzling', 'determined', 'distracted',
-  'dreamy', 'eager', 'ecstatic', 'elastic', 'elated', 'elegant', 'eloquent', 'epic', 'exciting',
-  'fervent', 'festive', 'flamboyant', 'focused', 'friendly', 'frosty', 'funny', 'gallant',
-  'gifted', 'goofy', 'gracious', 'great', 'happy', 'hardcore', 'heuristic', 'hopeful', 'hungry',
-  'infallible', 'inspiring', 'intelligent', 'interesting', 'jolly', 'jovial', 'keen', 'kind',
-  'laughing', 'loving', 'lucid', 'magical', 'mystifying', 'modest', 'musing', 'naughty',
-  'nervous', 'nice', 'nifty', 'nostalgic', 'objective', 'optimistic', 'peaceful', 'pedantic',
-  'pensive', 'practical', 'priceless', 'quirky', 'quizzical', 'recursing', 'relaxed', 'reverent',
-  'romantic', 'sad', 'serene', 'sharp', 'silly', 'sleepy', 'stoic', 'strange', 'stupefied',
-  'suspicious', 'sweet', 'tender', 'thirsty', 'trusting', 'unruffled', 'upbeat', 'vibrant',
-  'vigilant', 'vigorous', 'wizardly', 'wonderful', 'xenodochial', 'youthful', 'zealous', 'zen'
-]
-const names = [
-  'albattani', 'allen', 'archimedes', 'babbage', 'bell', 'bohr', 'brattain', 'carson', 'cerf',
-  'chatelet', 'colden', 'curie', 'darwin', 'davinci', 'diffie', 'dijkstra', 'dubinsky',
-  'easley', 'edison', 'einstein', 'elgamal', 'engelbart', 'euclid', 'euler', 'faraday',
-  'feistel', 'fermat', 'feynman', 'franklin', 'gagarin', 'galileo', 'galois', 'goldberg',
-  'goldstine', 'goodall', 'haibt', 'hamilton', 'hawking', 'hellman', 'heisenberg', 'hermann',
-  'herschel', 'hodgkin', 'hofstadter', 'hoover', 'hopper', 'hugle', 'hypatia', 'jackson',
-  'jepsen', 'joliot', 'jones', 'kalam', 'kare', 'keller', 'kepler', 'khorana', 'kilby',
-  'kirch', 'knuth', 'lalande', 'lamarr', 'leakey', 'leavitt', 'lichterman', 'liskov',
-  'lovelace', 'lumiere', 'mahavira', 'matsumoto', 'maxwell', 'mayer', 'mccarthy', 'mcclintock',
-  'mclaren', 'meitner', 'meninsky', 'merkle', 'mirzakhani', 'morse', 'moser', 'napier',
-  'nash', 'neumann', 'newton', 'nightingale', 'nobel', 'noether', 'northcutt', 'panini',
-  'pare', 'pascal', 'pasteur', 'perlman', 'pike', 'poincare', 'ptolemy', 'raman', 'ride',
-  'ritchie', 'rosalind', 'rubin', 'saha', 'sammet', 'sanderson', 'shamir', 'shannon',
-  'shirley', 'snyder', 'spence', 'stonebraker', 'swanson', 'swartz', 'tesla', 'thompson',
-  'torvalds', 'turing', 'villani', 'volhard', 'wescoff', 'wilbur', 'wiles', 'williams',
-  'wilson', 'wing', 'wozniak', 'wright', 'yalow', 'yonath'
-]
-
-const randomName = useState<string>(`random-name-${route.path}`, () => {
-  const adj = adjectives[Math.floor(Math.random() * adjectives.length)]
-  const name = names[Math.floor(Math.random() * names.length)]
-  return `${adj}-${name}`
-})
-const randomNumber = useState<number>(`random-number-${route.path}`, () => Math.floor(Math.random() * 10000))
+const renderedAt = useState<string>(`render-info:rendered-at:${route.path}`, () => new Date().toISOString())
+const randomName = useState<string>(`render-info:random-name:${route.path}`, () => generateDockerName())
+const randomNumber = useState<number>(`render-info:random-number:${route.path}`, () => Math.floor(Math.random() * 10000))
 </script>
 
 <template>
