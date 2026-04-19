@@ -23,7 +23,7 @@ export default defineNuxtConfig({
 
     // ISR page pre-rendered at build: generated at build time,
     // then revalidated every 15 seconds in the background (SWR/ISR)
-    '/isr-prerendered': { isr: 15 },
+    '/isr-prerendered': { isr: 15, prerender: true },
 
     // ISR page NOT pre-rendered: generated on first request,
     // then revalidated every 15 seconds in the background (SWR/ISR)
