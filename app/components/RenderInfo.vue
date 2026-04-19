@@ -4,7 +4,11 @@ defineProps<{
   description: string
 }>()
 
-const renderedAt = new Date().toISOString()
+// Use useState so the server-rendered timestamp is preserved during client
+// hydration. A plain `new Date()` would re-execute on the client and produce
+// a fresh timestamp on every page load, defeating ISR caching.
+const route = useRoute()
+const renderedAt = useState<string>(`rendered-at-${route.path}`, () => new Date().toISOString())
 </script>
 
 <template>
