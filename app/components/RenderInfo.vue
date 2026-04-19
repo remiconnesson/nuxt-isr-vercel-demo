@@ -14,6 +14,20 @@ const route = useRoute()
 const renderedAt = useState<string>(`render-info:rendered-at:${route.path}`, () => new Date().toISOString())
 const randomName = useState<string>(`render-info:random-name:${route.path}`, () => generateDockerName())
 const randomNumber = useState<number>(`render-info:random-number:${route.path}`, () => Math.floor(Math.random() * 10000))
+
+const humanReadableDate = computed(() => {
+  const d = new Date(renderedAt.value)
+  return d.toLocaleString('en-US', {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    timeZoneName: 'short'
+  })
+})
 </script>
 
 <template>
@@ -27,12 +41,15 @@ const randomNumber = useState<number>(`render-info:random-number:${route.path}`,
       </p>
     </div>
 
+    <!-- Slot for page-specific actions (e.g. revalidation button) -->
+    <slot />
+
     <UCard>
       <div class="flex flex-col gap-4">
         <div class="flex items-center gap-3">
           <UIcon
             name="i-lucide-clock"
-            class="size-5 text-primary"
+            class="size-5 shrink-0 text-primary"
           />
           <div>
             <p class="text-sm font-medium text-muted">
@@ -41,50 +58,53 @@ const randomNumber = useState<number>(`render-info:random-number:${route.path}`,
             <p class="font-mono text-lg font-semibold text-highlighted">
               {{ renderedAt }}
             </p>
-          </div>
-        </div>
-
-        <USeparator />
-
-        <div class="flex items-center gap-3">
-          <UIcon
-            name="i-lucide-hash"
-            class="size-5 text-primary"
-          />
-          <div>
-            <p class="text-sm font-medium text-muted">
-              Random number
-            </p>
-            <p class="font-mono text-lg font-semibold text-highlighted">
-              {{ randomNumber }}
+            <p class="text-sm text-muted">
+              {{ humanReadableDate }}
             </p>
           </div>
         </div>
 
         <USeparator />
 
-        <div class="flex items-center gap-3">
-          <UIcon
-            name="i-lucide-tag"
-            class="size-5 text-primary"
-          />
-          <div>
-            <p class="text-sm font-medium text-muted">
-              Random name
-            </p>
-            <p class="font-mono text-lg font-semibold text-highlighted">
-              {{ randomName }}
-            </p>
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
+          <div class="flex items-center gap-3">
+            <UIcon
+              name="i-lucide-hash"
+              class="size-5 shrink-0 text-primary"
+            />
+            <div>
+              <p class="text-sm font-medium text-muted">
+                Random number
+              </p>
+              <p class="font-mono text-lg font-semibold text-highlighted">
+                {{ randomNumber }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <UIcon
+              name="i-lucide-tag"
+              class="size-5 shrink-0 text-primary"
+            />
+            <div>
+              <p class="text-sm font-medium text-muted">
+                Random name
+              </p>
+              <p class="font-mono text-lg font-semibold text-highlighted">
+                {{ randomName }}
+              </p>
+            </div>
           </div>
         </div>
 
         <USeparator />
 
         <p class="text-sm text-muted">
-          Reload this page multiple times. If the timestamp stays the same, you are seeing a
+          Reload this page multiple times. If the values stay the same, you are seeing a
           <strong class="text-highlighted">cached (ISR) response</strong>. Once the 15-second
           revalidation window elapses, Vercel regenerates the page in the background and
-          subsequent requests will show the new timestamp.
+          subsequent requests will show new values.
         </p>
       </div>
     </UCard>

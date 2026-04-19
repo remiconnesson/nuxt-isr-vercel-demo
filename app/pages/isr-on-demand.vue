@@ -82,7 +82,44 @@ curl -I \\
       <RenderInfo
         title="ISR Page (Not Pre-rendered)"
         description="This page was NOT generated at build time. The first visitor triggers SSR, and the result is cached. After that, it behaves identically to the pre-rendered ISR page."
-      />
+      >
+        <UCard>
+          <div class="flex flex-col gap-4">
+            <p class="text-sm text-muted">
+              Click the button below to trigger on-demand revalidation. This calls the
+              <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-highlighted">/api/revalidate</code>
+              endpoint which sends the
+              <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-highlighted">x-prerender-revalidate</code>
+              header to Vercel.
+            </p>
+
+            <div class="flex items-center gap-4">
+              <UButton
+                label="Revalidate now"
+                icon="i-lucide-refresh-cw"
+                :loading="revalidating"
+                color="warning"
+                @click="triggerRevalidation"
+              />
+              <p
+                v-if="revalidationResult"
+                class="text-sm"
+                :class="revalidationResult.success ? 'text-success' : 'text-error'"
+              >
+                {{ revalidationResult.message }}
+              </p>
+            </div>
+
+            <UAlert
+              title="Note"
+              description="On-demand revalidation only works on Vercel in production. In local dev, pages are always server-rendered on every request."
+              icon="i-lucide-info"
+              color="neutral"
+              variant="outline"
+            />
+          </div>
+        </UCard>
+      </RenderInfo>
 
       <div class="flex flex-col gap-4">
         <h3 class="text-lg font-semibold text-highlighted">
@@ -146,43 +183,6 @@ curl -I \\
           filename="Terminal"
           :code="curlCode"
         />
-
-        <UCard>
-          <div class="flex flex-col gap-4">
-            <p class="text-sm text-muted">
-              Click the button below to trigger on-demand revalidation. This calls the
-              <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-highlighted">/api/revalidate</code>
-              endpoint which sends the
-              <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-highlighted">x-prerender-revalidate</code>
-              header to Vercel.
-            </p>
-
-            <div class="flex items-center gap-4">
-              <UButton
-                label="Revalidate now"
-                icon="i-lucide-refresh-cw"
-                :loading="revalidating"
-                color="warning"
-                @click="triggerRevalidation"
-              />
-              <p
-                v-if="revalidationResult"
-                class="text-sm"
-                :class="revalidationResult.success ? 'text-success' : 'text-error'"
-              >
-                {{ revalidationResult.message }}
-              </p>
-            </div>
-
-            <UAlert
-              title="Note"
-              description="On-demand revalidation only works on Vercel in production. In local dev, pages are always server-rendered on every request."
-              icon="i-lucide-info"
-              color="neutral"
-              variant="outline"
-            />
-          </div>
-        </UCard>
       </div>
 
       <div class="flex gap-3">
