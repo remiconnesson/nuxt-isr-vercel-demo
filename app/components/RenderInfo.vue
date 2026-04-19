@@ -1,14 +1,19 @@
 <script setup lang="ts">
+import { generateDockerName } from '~/utils/docker-names'
+
 defineProps<{
   title: string
   description: string
 }>()
 
-// Use useState so the server-rendered timestamp is preserved during client
-// hydration. A plain `new Date()` would re-execute on the client and produce
-// a fresh timestamp on every page load, defeating ISR caching.
+// Use useState so these values are preserved during client hydration.
+// Plain expressions would re-execute on the client and produce fresh values
+// on every page load, defeating ISR caching.
+// Keys are prefixed with "render-info:" to avoid collisions with other state.
 const route = useRoute()
-const renderedAt = useState<string>(`rendered-at-${route.path}`, () => new Date().toISOString())
+const renderedAt = useState<string>(`render-info:rendered-at:${route.path}`, () => new Date().toISOString())
+const randomName = useState<string>(`render-info:random-name:${route.path}`, () => generateDockerName())
+const randomNumber = useState<number>(`render-info:random-number:${route.path}`, () => Math.floor(Math.random() * 10000))
 </script>
 
 <template>
@@ -35,6 +40,40 @@ const renderedAt = useState<string>(`rendered-at-${route.path}`, () => new Date(
             </p>
             <p class="font-mono text-lg font-semibold text-highlighted">
               {{ renderedAt }}
+            </p>
+          </div>
+        </div>
+
+        <USeparator />
+
+        <div class="flex items-center gap-3">
+          <UIcon
+            name="i-lucide-hash"
+            class="size-5 text-primary"
+          />
+          <div>
+            <p class="text-sm font-medium text-muted">
+              Random number
+            </p>
+            <p class="font-mono text-lg font-semibold text-highlighted">
+              {{ randomNumber }}
+            </p>
+          </div>
+        </div>
+
+        <USeparator />
+
+        <div class="flex items-center gap-3">
+          <UIcon
+            name="i-lucide-tag"
+            class="size-5 text-primary"
+          />
+          <div>
+            <p class="text-sm font-medium text-muted">
+              Random name
+            </p>
+            <p class="font-mono text-lg font-semibold text-highlighted">
+              {{ randomName }}
             </p>
           </div>
         </div>
